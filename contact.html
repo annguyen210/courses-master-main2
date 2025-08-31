@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trí Tuệ Nhân Tạo - ChatBot AI</title>
+    <style>
+    :root {
+    --primary-color: #4a6fa5;       /* Màu chính dùng cho nút bấm, tiêu đề */
+    --secondary-color: #166088;     /* Màu phụ dùng khi hover, các yếu tố nhấn mạnh */
+    --background-color: #f5f7fa;    /* Màu nền chính của trang */
+    --bot-message-color: #e9f2ff;   /* Màu nền tin nhắn từ bot */
+    --user-message-color: #d4e3fc;  /* Màu nền tin nhắn từ người dùng */
+    --text-color: #333;            /* Màu chữ chính */
+    }
+
+        * {
+            /*Reset margin/padding về 0 cho tất cả phần tử*/
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box; /* Tính toán kích thước bao gồm border */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /*Thiết lập giãn cách dòng hợp lý*/
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6; /* Giãn cách dòng */
+        }
+        
+        .container {
+            max-width: 900px; /* Giới hạn chiều rộng tối đa */
+            margin: 0 auto;  /* Căn giữa */
+            padding: 20px; /* Tạo khoảng đệm */
+        }
+
+        header {
+            /*Căn giữa nội dung header. Tạo khoảng cách và gạch phân cách*/
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd; /* Gạch dưới */
+        }
+
+        h1 {
+            color: var(--primary-color); 
+            margin-bottom: 10px; /*Căn lề dưới 10px*/
+        }
+
+        .chat-container {
+            background-color: white;
+            border-radius: 10px; /* Bo góc */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);  /* Đổ bóng */
+            overflow: hidden; /* Ẩn nội dung tràn */
+            height: 70vh;  /* Chiều cao 70% viewport */
+            display: flex; 
+            flex-direction: column;  /* Bố cục dọc */
+        }
+
+        .chat-messages {
+            /*Tự động co giãn theo chiều cao khả dụng
+            Tự động cuộn khi có nhiều tin nhắn*/
+            
+            flex: 1; /* Chiếm hết không gian còn lại */
+            padding: 20px;
+            overflow-y: auto; /* Cuộn khi nội dung dài */
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%; /* Giới hạn chiều rộng */
+            padding: 12px 15px;
+            border-radius: 18px; /* Bo góc */
+            word-wrap: break-word;  /* Tự động xuống dòng */
+        }
+
+        .bot-message {
+            background-color: var(--bot-message-color);
+            border-bottom-left-radius: 5px; /* Bo góc đặc biệt */
+
+            align-self: flex-start; /* Căn trái */
+
+        }
+
+        .user-message {
+            /* Mỗi tin nhắn có padding, bo góc và margin dưới
+                Tin nhắn bot và người dùng có màu nền khác nhau
+            Căn vị trí khác nhau (trái/phải) */
+           
+            background-color: var(--user-message-color);
+            border-bottom-right-radius: 5px; /* Bo góc đặc biệt */
+            margin-left: auto; /* Căn phải */
+        }
+
+        .input-area {
+            /*  Từ dòng 97 -> 129 Bố cục flexbox cho ô nhập và nút gửi
+          Hiệu ứng hover cho nút gửi
+          Thiết kế bo tròn hiện đại */
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;  /* Gạch phân cách */
+            background-color: white;
+        }
+
+        #user-input {
+            flex: 1;   /* Chiếm hết không gian */
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;  /* Bo tròn */
+            outline: none;  /* Ẩn viền khi focus */
+            font-size: 16px;
+        }
+
+        #send-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px; /* Bo tròn */
+            padding: 12px 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s; /* Hiệu ứng hover mượt */
+
+        }
+
+        #send-button:hover {
+            background-color: var(--secondary-color); /* Đổi màu khi hover */
+        }
+
+        .typing-indicator {
+            display: none;   /* Ẩn mặc định */
+            margin-bottom: 15px;
+        }
+
+        .typing-indicator span {
+            height: 10px;
+            width: 10px;
+            background-color: var(--primary-color);
+            border-radius: 50%;  /* Hình tròn */
+            display: inline-block;
+            margin-right: 5px;
+            animation: bounce 1.5s infinite ease-in-out;  /* Hiệu ứng nhảy */
+
+        }
+
+        .typing-indicator span:nth-child(2) { 
+            animation-delay: 0.2s; 
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); } /* Nhảy lên */
+        }
+
+        .welcome-message {
+            text-align: center;  /* Căn giữa nội dung */
+            margin-bottom: 20px; /* Khoảng cách dưới 20px */
+            color: var(--secondary-color); /* Màu chữ lấy từ biến CSS */
+            font-weight: 500; /* Độ đậm của chữ */
+        }
+    
+
+        .api-settings {
+            margin-top: 20px;  /* Khoảng cách trên 20px */
+            padding: 15px;  /* Đệm bên trong 15px */
+            background-color: #f0f4f8; /* Màu nền nhạt */
+            border-radius: 8px; /* Bo góc 8px */
+        }
+
+        .api-settings h3 {
+            margin-bottom: 10px;  /* Khoảng cách dưới 10px */
+            color: var(--secondary-color); /* Màu tiêu đề */
+        }
+
+        .api-settings input {
+            /*margin-bottom: 10px tạo khoảng cách đều giữa các ô input*/
+            width: 100%; /* Chiếm toàn bộ chiều rộng */
+            padding: 8px; /* Đệm bên trong */
+            margin-bottom: 10px;  /* Khoảng cách giữa các input */
+            border: 1px solid #ddd; /* Viền input */
+            border-radius: 4px;  /* Bo góc nhẹ */
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 80vh;  /* Tăng chiều cao trên mobile */
+            }
+            
+            .message {
+                max-width: 90%; /* Tin nhắn rộng hơn */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Trí Tuệ Nhân Tạo</h1>
+            <p>ChatBot chuyên tìm kiếm và trích xuất thông tin</p>
+        </header>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    Xin chào! Tôi là Trí Tuệ Nhân Tạo - AI chuyên tìm kiếm, trích xuất và trả lời thông tin. Tôi có thể giúp gì cho bạn hôm nay?
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+    
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
+                <button id="send-button">Gửi</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const apiKey = "sk-J3vEsFqZXfrV6UtUPCVTYYgfTzUdAr7lrqmhAxO3xDkGOLyL"; // API key để xác thực với dịch vụ AI
+        const baseUrl = "https://api.chatanywhere.tech/v1";  // URL cơ sở của API
+    
+        const sendButton = document.getElementById("send-button"); // Nút gửi tin nhắn
+
+        const userInput = document.getElementById("user-input"); // Ô nhập tin nhắn
+        const chatMessages = document.getElementById("chat-messages");  // Khu vực hiển thị chat
+        const typingIndicator = document.getElementById("typing-indicator");  // Indicator "AI đang nhập"
+    
+        // Thêm tin nhắn vào giao diện
+        function addMessage(content, type = "bot") {
+            const messageElement = document.createElement("div"); // Tạo thẻ div mới
+            messageElement.classList.add("message", type === "user" ? "user-message" : "bot-message");
+            messageElement.textContent = content; // Gán nội dung tin nhắn
+            chatMessages.appendChild(messageElement); // Thêm vào khu vực chat
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Tự động cuộn xuống tin nhắn mới
+        }
+    
+        // Gửi tin nhắn
+        async function sendMessageToGPT(message) {
+            typingIndicator.style.display = "block"; // Hiện indicator "AI đang nhập"
+
+    
+            try {
+                const response = await fetch(`${baseUrl}/chat/completions`, { // Gọi API
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${apiKey}` // Header xác thực
+                    },
+                    body: JSON.stringify({ // Dữ liệu gửi đi
+
+                        model: "gpt-3.5-turbo", // Phiên bản AI
+                        messages: [
+                            { role: "system", content: "Bạn là trợ lý AI giúp tìm kiếm và trích xuất thông tin." }, // Prompt hệ thống
+                            { role: "user", content: message } // Tin nhắn người dùng
+
+                        ],
+                        temperature: 0.7 // Độ sáng tạo (0-1)
+                    })
+                });
+    
+                const data = await response.json();
+    
+                if (response.ok) {
+                    const botReply = data.choices[0].message.content.trim();  // Lấy nội dung phản hồi
+                    addMessage(botReply, "bot");
+                } else {
+                    addMessage("❌ Lỗi từ máy chủ: " + (data.error?.message || response.status), "bot"); // Xử lý lỗi API
+                }
+            } catch (error) {
+                addMessage("❌ Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc API key.", "bot"); // Xử lý lỗi mạng
+            } finally {
+                typingIndicator.style.display = "none"; // Ẩn indicator
+            }
+        }
+    
+        // Sự kiện gửi tin nhắn
+        sendButton.addEventListener("click", () => {
+            const message = userInput.value.trim(); // Lấy nội dung đã xóa khoảng trắng
+            if (message !== "") {
+                addMessage(message, "user"); // Hiển thị tin nhắn người dùng
+                userInput.value = ""; // Xóa ô nhập
+                sendMessageToGPT(message); // Gọi API
+            }
+        });
+    
+        // Gửi bằng phím Enter
+        userInput.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                sendButton.click(); // Kích hoạt sự kiện click nút gửi
+            }
+        });
+    </script>
+    
+</body>
+</html>
+

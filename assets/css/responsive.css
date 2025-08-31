@@ -1,0 +1,32 @@
+/* Máy tính để bàn thông thường (2) :1200px. */
+@media (min-width: 1200px) and (max-width: 1500px) { 
+
+
+}
+
+
+/* Máy tính để bàn thông thường (1) :992px. */
+@media (min-width: 992px) and (max-width: 1200px) {
+
+
+}
+
+ 
+/* Máy tính bảng :768px. */
+@media (min-width: 768px) and (max-width: 991px) {
+
+
+}
+
+ 
+/* Điện thoại di động loại kích thước nhỏ :320px. */
+@media (max-width: 767px) {
+
+ 
+}
+ 
+/* Điện thoại di động loại kích thước lớn :480px. */
+@media only screen and (min-width: 480px) and (max-width: 767px) {
+.container {width:450px}
+ 
+}
